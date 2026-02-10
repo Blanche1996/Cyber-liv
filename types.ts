@@ -32,6 +32,6 @@ export interface BaZiResult {
   dayPillar: string;
   dayMaster: string;
   type: string;
-  trait: string;
   oracle: string;
+  advice: string;
 }
