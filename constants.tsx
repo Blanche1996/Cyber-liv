@@ -4,35 +4,35 @@ import { BuddhaType, BuddhaConfig } from './types';
 export const BUDDHA_LIST: BuddhaConfig[] = [
   {
     id: BuddhaType.LOVE,
-    name: '爱情佛',
-    desc: '桃花旺盛 / 结良缘',
-    color: '#FF00FF',
-    glowClass: 'neon-glow-pink',
-    image: 'https://picsum.photos/seed/love_buddha/400/400'
+    name: '贴贴守护神',
+    desc: '让世界充满粉红泡泡 ~',
+    color: '#FFB7B2',
+    glowClass: 'shadow-[0_0_20px_#FFB7B2]',
+    image: 'https://picsum.photos/seed/kawaii_love/400/400'
   },
   {
     id: BuddhaType.STUDY,
-    name: '学业佛',
-    desc: '逢考必过 / 考神附体',
-    color: '#FFD700',
-    glowClass: 'neon-glow-gold',
-    image: 'https://picsum.photos/seed/study_buddha/400/400'
+    name: '聪聪小童子',
+    desc: '头脑像棉花糖一样轻快',
+    color: '#FFDAC1',
+    glowClass: 'shadow-[0_0_20px_#FFDAC1]',
+    image: 'https://picsum.photos/seed/kawaii_study/400/400'
   },
   {
     id: BuddhaType.CAREER,
-    name: '事业佛',
-    desc: '代码无BUG / 职场高升',
-    color: '#00FFFF',
-    glowClass: 'neon-glow-blue',
-    image: 'https://picsum.photos/seed/career_buddha/400/400'
+    name: '顺顺小团子',
+    desc: '万事顺心，Q弹丝滑',
+    color: '#B5EAD7',
+    glowClass: 'shadow-[0_0_20px_#B5EAD7]',
+    image: 'https://picsum.photos/seed/kawaii_career/400/400'
   },
   {
     id: BuddhaType.HEALTH,
-    name: '健康佛',
-    desc: '发量浓密 / 精神焕发',
-    color: '#00FF00',
-    glowClass: 'neon-glow-green',
-    image: 'https://picsum.photos/seed/health_buddha/400/400'
+    name: '健健小福星',
+    desc: '吃好睡好，天天开心',
+    color: '#C7CEEA',
+    glowClass: 'shadow-[0_0_20px_#C7CEEA]',
+    image: 'https://picsum.photos/seed/kawaii_health/400/400'
   }
 ];
 

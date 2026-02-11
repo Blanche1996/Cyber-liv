@@ -10,7 +10,7 @@ interface RhythmGameProps {
 
 const RhythmGame: React.FC<RhythmGameProps> = ({ target, onWin, buddhaColor }) => {
   const [hits, setHits] = useState(0);
-  const [message, setMessage] = useState('开始静心...');
+  const [message, setMessage] = useState('深呼吸，点一点 ~');
   const [isHitting, setIsHitting] = useState(false);
   const [cursorPos, setCursorPos] = useState(0);
   
@@ -18,7 +18,7 @@ const RhythmGame: React.FC<RhythmGameProps> = ({ target, onWin, buddhaColor }) =
   const directionRef = useRef<number>(1);
   const startTimeRef = useRef<number>(null);
 
-  const speed = 0.35; // Slightly faster for responsiveness
+  const speed = 0.25; 
 
   const animate = useCallback((time: number) => {
     if (startTimeRef.current === null) startTimeRef.current = time;
@@ -49,74 +49,62 @@ const RhythmGame: React.FC<RhythmGameProps> = ({ target, onWin, buddhaColor }) =
     if (cursorPos >= 35 && cursorPos <= 65) {
       const nextHits = hits + 1;
       setHits(nextHits);
-      setMessage('功德 +1');
+      setMessage('好棒哦！功德 +1');
       audioService.playWoodenFish();
       setIsHitting(true);
-      setTimeout(() => setIsHitting(false), 80);
+      setTimeout(() => setIsHitting(false), 300);
 
       if (nextHits >= target) {
         onWin();
       }
     } else {
-      setMessage('杂念丛生...');
+      setMessage('走神啦，再来一次 ~');
       audioService.playError();
     }
   };
 
   return (
-    <div className="flex flex-col items-center justify-between h-[65vh] w-full select-none" onClick={handleHit}>
-      <div className="text-[10px] text-center mt-8">
-        <p className="mb-4 tracking-widest uppercase opacity-40">Spirit_Sync_Protocol</p>
-        <p className="text-[14px] font-bold font-serif" style={{ color: buddhaColor }}>累积功德: {hits} / {target}</p>
-        <p className={`mt-6 h-4 transition-all duration-300 font-serif ${isHitting ? 'scale-125 text-yellow-400' : 'scale-100 opacity-60'}`}>{message}</p>
+    <div className="flex flex-col items-center justify-between h-[65vh] w-full select-none p-4" onClick={handleHit}>
+      <div className="text-center mt-8">
+        <p className="text-[10px] mb-2 uppercase opacity-40 tracking-widest">Healing_Rhythm</p>
+        <p className="text-lg font-bold" style={{ color: buddhaColor }}>收集幸运: {hits} / {target}</p>
+        <p className={`mt-4 text-sm transition-all duration-300 ${isHitting ? 'scale-110 text-pink-400' : 'scale-100 opacity-60'}`}>{message}</p>
       </div>
 
-      <div className="w-full px-12">
-        <div className="h-8 w-full bg-[#1A1A1A] pixel-border border-white/20 relative flex items-center overflow-hidden">
-          <div className="absolute left-[35%] right-[35%] h-full bg-yellow-400/20 border-x border-yellow-400/40 flex items-center justify-center">
-            <div className="w-px h-full bg-yellow-400/30"></div>
+      <div className="w-full max-w-sm px-8">
+        <div className="h-10 w-full bg-white border-4 border-[#FFB7B2] rounded-full relative flex items-center overflow-hidden shadow-sm">
+          <div className="absolute left-[35%] right-[35%] h-full bg-[#B5EAD7]/40 flex items-center justify-center">
+            <div className="w-1 h-full bg-[#B5EAD7]"></div>
           </div>
           <div 
-            className="absolute w-2 h-full bg-red-500 shadow-[0_0_15px_red] z-10"
+            className="absolute w-4 h-full bg-[#FF9AA2] rounded-full shadow-lg z-10 transition-transform"
             style={{ left: `${cursorPos}%`, transform: 'translateX(-50%)' }}
           ></div>
         </div>
-        <p className="text-[6px] text-center mt-3 opacity-30 tracking-widest">AIM FOR THE GOLDEN VOID</p>
       </div>
 
-      <div className="mb-16 relative cursor-pointer active:scale-95 transition-transform duration-75">
+      <div className="mb-12 relative cursor-pointer active:scale-95 transition-transform duration-150">
         <div 
-          className={`w-40 h-40 flex items-center justify-center transition-all duration-75 ${isHitting ? 'scale-90' : 'scale-100'}`}
+          className={`w-44 h-44 flex items-center justify-center ${isHitting ? 'animate-jelly' : ''}`}
         >
-          {/* Wooden Fish SVG with Neon Gradient */}
-          <svg viewBox="0 0 100 100" className="w-full h-full drop-shadow-[0_0_10px_rgba(0,0,0,0.5)]">
-            <defs>
-              <linearGradient id="fishGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" style={{ stopColor: '#4a1d1d', stopOpacity: 1 }} />
-                <stop offset="100%" style={{ stopColor: isHitting ? buddhaColor : '#2a0a0a', stopOpacity: 1 }} />
-              </linearGradient>
-            </defs>
-            {/* Main Body */}
+          <svg viewBox="0 0 200 200" className="w-full h-full drop-shadow-xl">
             <path 
-              d="M20,50 Q20,20 50,20 Q80,20 80,50 Q80,80 50,80 Q20,80 20,50" 
-              fill="url(#fishGrad)" 
-              stroke={isHitting ? buddhaColor : "white"} 
-              strokeWidth="2"
-            />
-            {/* Hollow Mouth */}
-            <path 
-              d="M50,70 L80,50" 
-              fill="none" 
-              stroke={isHitting ? buddhaColor : "white"} 
-              strokeWidth="4" 
+              d="M100,180 C160,180 190,140 190,90 C190,40 150,10 100,10 C50,10 10,40 10,90 C10,110 30,150 40,160" 
+              fill={isHitting ? "#FFB7B2" : "#FFDAC1"} 
+              stroke="#FF9AA2" 
+              strokeWidth="8" 
               strokeLinecap="round"
+              className="transition-colors duration-200"
             />
-            {/* Eye/Pattern */}
-            <circle cx="35" cy="45" r="4" fill={isHitting ? 'white' : 'rgba(255,255,255,0.2)'} />
+            {/* Eyes ( > w < ) style */}
+            <path d="M65,85 Q75,65 85,85" fill="none" stroke="#6B6B6B" strokeWidth="6" strokeLinecap="round"/>
+            <path d="M115,85 Q125,65 135,85" fill="none" stroke="#6B6B6B" strokeWidth="6" strokeLinecap="round"/>
+            {/* Mouth */}
+            <circle cx="100" cy="115" r="10" fill="#FF9AA2" />
           </svg>
         </div>
-        <div className={`text-[8px] text-center mt-4 transition-opacity ${isHitting ? 'opacity-0' : 'opacity-40'} font-serif`}>
-          点击屏幕敲击木鱼
+        <div className={`text-[12px] text-center mt-6 transition-opacity font-bold ${isHitting ? 'opacity-0' : 'opacity-40'}`}>
+          点点小团子
         </div>
       </div>
     </div>

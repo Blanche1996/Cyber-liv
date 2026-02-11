@@ -18,24 +18,15 @@ const PixelBuddha: React.FC<PixelBuddhaProps> = ({ config, size = 'md', classNam
 
   return (
     <div className={`relative flex items-center justify-center ${sizeClasses[size]} ${className}`}>
-      <div className={`absolute inset-0 pixel-border ${config.glowClass} opacity-50`}></div>
+      <div className={`absolute inset-0 rounded-full blur-3xl opacity-30 transition-colors duration-1000`} style={{ backgroundColor: config.color }}></div>
       <img 
         src={customUrl || config.image} 
         alt={config.name} 
-        className="w-4/5 h-4/5 pixel-art object-cover grayscale brightness-125 contrast-125"
-        style={{ filter: `sepia(1) saturate(5) hue-rotate(${getHueRotate(config.color)})` }}
+        className="w-full h-full object-cover soft-img shadow-inner"
+        style={{ border: `6px solid white` }}
       />
     </div>
   );
 };
-
-// Simple utility to calculate hue rotate based on target hex (rough estimation)
-function getHueRotate(hex: string): string {
-  if (hex === '#FF00FF') return '250deg';
-  if (hex === '#FFD700') return '10deg';
-  if (hex === '#00FFFF') return '150deg';
-  if (hex === '#00FF00') return '60deg';
-  return '0deg';
-}
 
 export default PixelBuddha;

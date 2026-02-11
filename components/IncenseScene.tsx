@@ -20,44 +20,46 @@ const IncenseScene: React.FC<IncenseSceneProps> = ({ buddha, onFinish }) => {
 
     if (next.every(s => s)) {
       setIsFinishing(true);
-      setTimeout(onFinish, 1800);
+      setTimeout(onFinish, 2000);
     }
   };
 
   return (
     <div className="flex flex-col items-center justify-center h-[70vh] w-full p-4 select-none">
       <div className="text-center mb-12">
-        <h2 className="text-[12px] mb-3 font-serif" style={{ color: buddha.color }}>诚心上香 (3/3)</h2>
-        <p className="text-[9px] opacity-60 font-serif leading-relaxed">
-          {isFinishing ? '诚心已达，正在感应元神...' : '点击香台，点燃心中的良善'}
+        <h2 className="text-xl mb-3 font-bold" style={{ color: buddha.color }}>许个愿吧 ✨</h2>
+        <p className="text-sm opacity-60">
+          {isFinishing ? '愿望已收到，正在准备惊喜...' : '点亮三根仙女棒，心诚则灵 ~'}
         </p>
       </div>
 
-      <div className="relative w-full flex items-end justify-center gap-10 h-52">
-        {/* Incense Burner */}
-        <div className="absolute bottom-[-10px] w-56 h-24 bg-[#1a1a1a] pixel-border border-white/30 z-0 overflow-hidden">
-          <div className="absolute inset-0 flex items-center justify-center text-[7px] opacity-5 tracking-[10px] uppercase">
-            Metaphysical_Sync
+      <div className="relative w-full flex items-end justify-center gap-12 h-60">
+        {/* Pot */}
+        <div className="absolute bottom-[-10px] w-64 h-24 bg-white/80 rounded-t-[50px] border-4 border-[#FFB7B2] shadow-sm z-0">
+          <div className="absolute inset-0 flex items-center justify-center text-[10px] opacity-20 font-bold uppercase tracking-widest">
+            Sweet_Wishes
           </div>
-          <div className="absolute top-0 left-0 w-full h-1 bg-white/5"></div>
         </div>
 
-        {/* 3 Sticks */}
+        {/* 3 Fairy Sticks */}
         {litSticks.map((isLit, i) => (
           <div 
             key={i}
             onClick={() => handleStickClick(i)}
-            className={`relative w-2 h-36 cursor-pointer transition-all duration-700 ${isLit ? 'bg-orange-700 shadow-[0_-5px_20px_rgba(255,100,0,0.5)]' : 'bg-neutral-800'}`}
-            style={{ marginBottom: '15px' }}
+            className={`relative w-3 h-44 cursor-pointer transition-all duration-700 rounded-full ${isLit ? 'bg-[#FFDAC1]' : 'bg-neutral-200'}`}
+            style={{ marginBottom: '20px' }}
           >
-            {/* Stick Glow Top */}
-            <div className={`absolute top-0 left-0 w-full h-1.5 transition-colors duration-300 ${isLit ? 'bg-red-400' : 'bg-black/50'}`}></div>
+            {/* Star Top */}
+            <div className={`absolute top-[-20px] left-1/2 -translate-x-1/2 text-2xl transition-all duration-500 ${isLit ? 'scale-125 rotate-12 opacity-100' : 'scale-75 opacity-30 grayscale'}`}>
+              ⭐
+            </div>
             
-            {/* Enhanced Smoke Animation */}
+            {/* Floating Hearts Animation */}
             {isLit && (
-              <div className="absolute top-[-30px] left-1/2 -translate-x-1/2">
-                <div className="smoke active"></div>
-                <div className="smoke active" style={{ animationDelay: '0.8s', left: '2px' }}></div>
+              <div className="absolute top-[-60px] left-1/2 -translate-x-1/2">
+                <div className="heart-float">❤️</div>
+                <div className="heart-float" style={{ animationDelay: '0.6s' }}>✨</div>
+                <div className="heart-float" style={{ animationDelay: '1.2s' }}>💖</div>
               </div>
             )}
           </div>
@@ -65,19 +67,15 @@ const IncenseScene: React.FC<IncenseSceneProps> = ({ buddha, onFinish }) => {
       </div>
 
       <style>{`
-        @keyframes smoke-rise {
-          0% { opacity: 0; transform: translateY(0) scale(0.8); filter: blur(2px); }
-          30% { opacity: 0.4; transform: translateY(-30px) scale(1.5); filter: blur(4px); }
-          60% { opacity: 0.2; transform: translateY(-60px) scale(2.5); filter: blur(8px); }
-          100% { opacity: 0; transform: translateY(-90px) scale(3.5); filter: blur(12px); }
+        @keyframes heart-rise {
+          0% { transform: translateY(0) scale(0.5) rotate(0); opacity: 0; }
+          20% { opacity: 1; }
+          100% { transform: translateY(-120px) scale(2) rotate(20deg); opacity: 0; }
         }
-        .smoke.active {
+        .heart-float {
           position: absolute;
-          width: 8px;
-          height: 20px;
-          background: radial-gradient(circle, #55ffaa, transparent); /* 赛博青烟 */
-          border-radius: 50%;
-          animation: smoke-rise 3s infinite ease-out;
+          font-size: 24px;
+          animation: heart-rise 2.5s infinite ease-out;
           pointer-events: none;
         }
       `}</style>

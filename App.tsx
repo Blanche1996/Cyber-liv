@@ -45,107 +45,86 @@ const App: React.FC = () => {
   const generateWallpaper = async (data: BaZiResult) => {
     const canvas = document.createElement('canvas');
     canvas.width = 1080;
-    canvas.height = 1920;
+    canvas.height = 1600;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    // Background: Deep Cyber-Zen Gradient
-    const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
-    grad.addColorStop(0, '#020202');
-    grad.addColorStop(0.3, '#080808');
-    grad.addColorStop(0.7, '#0a0015');
-    grad.addColorStop(1, '#00040a');
-    ctx.fillStyle = grad;
+    // Polaroid Background
+    ctx.fillStyle = '#FFFDF5';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    // Subtle Noise/Texture
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.015)';
-    for(let i=0; i<canvas.height; i+=5) {
-      ctx.fillRect(0, i, canvas.width, 1);
+    // Decorative Dots
+    ctx.fillStyle = '#FFDAC1';
+    for(let i=0; i<canvas.width; i+=40) {
+      for(let j=0; j<canvas.height; j+=40) {
+        ctx.beginPath();
+        ctx.arc(i, j, 2, 0, Math.PI*2);
+        ctx.fill();
+      }
     }
 
-    // Main Border
-    ctx.strokeStyle = currentBuddha.color;
-    ctx.lineWidth = 12;
-    ctx.strokeRect(50, 50, canvas.width - 100, canvas.height - 100);
+    // Polaroid Frame
+    ctx.fillStyle = '#FFFFFF';
+    ctx.shadowColor = 'rgba(0,0,0,0.1)';
+    ctx.shadowBlur = 40;
+    ctx.fillRect(80, 80, 920, 1440);
+    ctx.shadowBlur = 0;
 
-    // Metadata Vertical (Left side)
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.15)';
-    ctx.font = '24px "Press Start 2P"';
-    ctx.textAlign = 'left';
-    const leftText = "LIU_FAN_WISDOM_CORE";
-    for(let i=0; i<leftText.length; i++) {
-       ctx.fillText(leftText[i], 100, 150 + i*40);
-    }
+    // Inner Border (Dashed)
+    ctx.strokeStyle = '#FFB7B2';
+    ctx.lineWidth = 10;
+    ctx.setLineDash([20, 20]);
+    ctx.strokeRect(120, 120, 840, 1360);
+    ctx.setLineDash([]);
 
-    // Buddha Image
+    // Buddha Photo Area
     const img = new Image();
     img.crossOrigin = 'anonymous';
     img.src = settings.customImages[currentBuddha.id] || currentBuddha.image;
     
     await new Promise((res) => {
       img.onload = () => {
-        ctx.imageSmoothingEnabled = false;
         ctx.save();
-        // Central Glow
-        const glow = ctx.createRadialGradient(540, 580, 50, 540, 580, 450);
-        glow.addColorStop(0, `${currentBuddha.color}22`);
-        glow.addColorStop(1, 'transparent');
-        ctx.fillStyle = glow;
         ctx.beginPath();
-        ctx.arc(540, 580, 450, 0, Math.PI*2);
-        ctx.fill();
-
-        ctx.beginPath();
-        ctx.rect(260, 260, 560, 560);
+        ctx.roundRect(160, 160, 760, 760, 40);
         ctx.clip();
-        ctx.drawImage(img, 260, 260, 560, 560);
+        ctx.drawImage(img, 160, 160, 760, 760);
         ctx.restore();
         res(null);
       };
       img.onerror = () => res(null);
     });
 
-    // Subtitle Info
-    ctx.fillStyle = '#FFFFFF';
+    // Content
+    ctx.fillStyle = '#6B6B6B';
     ctx.textAlign = 'center';
-    ctx.font = '42px "Serif"';
-    ctx.fillText(`${data.dayPillar}日柱 · ${data.type}`, canvas.width/2, 980);
+    
+    // Day Pillar
+    ctx.font = 'bold 50px "M PLUS Rounded 1c"';
+    ctx.fillText(`${data.dayPillar}日 · ${data.type}`, canvas.width/2, 1020);
 
-    // Main Oracle Text (Classical Vertical Script - Right to Left)
-    ctx.fillStyle = '#FFFFFF';
-    ctx.textAlign = 'center';
-    ctx.font = 'bold 100px "Serif"';
-    const oracleLines = data.oracle.split('\n');
-    
-    const columnSpacing = 200;
-    const startX = canvas.width/2 + (oracleLines.length > 1 ? columnSpacing/2 : 0);
-    
-    oracleLines.forEach((line, idx) => {
-      const x = startX - (idx * columnSpacing);
-      const startY = 1120;
-      for(let j=0; j<line.length; j++) {
-        ctx.fillText(line[j], x, startY + j*120);
-      }
+    // Oracle (Vertical-ish columns)
+    ctx.font = 'bold 80px "Serif"';
+    const lines = data.oracle.split('\n');
+    lines.forEach((line, idx) => {
+      ctx.fillText(line, canvas.width/2, 1150 + idx * 100);
     });
 
-    // Advice Seal
-    const sealY = 1680;
-    ctx.fillStyle = '#990000';
-    ctx.fillRect(canvas.width/2 - 180, sealY - 60, 360, 100);
-    ctx.strokeStyle = '#FFFFFF';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(canvas.width/2 - 175, sealY - 55, 350, 90);
+    // Advice Seal (Cute Rounded Rect)
+    ctx.fillStyle = '#FFB7B2';
+    ctx.beginPath();
+    ctx.roundRect(canvas.width/2 - 200, 1360, 400, 100, 50);
+    ctx.fill();
     
     ctx.fillStyle = '#FFFFFF';
-    ctx.font = 'bold 45px "Serif"';
-    ctx.fillText(data.advice, canvas.width/2, sealY + 8);
+    ctx.font = 'bold 45px "M PLUS Rounded 1c"';
+    ctx.fillText(data.advice, canvas.width/2, 1425);
 
-    // Bottom Metadata
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.2)';
-    ctx.font = '22px "Press Start 2P"';
-    ctx.textAlign = 'center';
-    ctx.fillText(`CYBER_ZEN_SYSTEM | DATA_PILLAR_ALGO_3.1`, canvas.width/2, canvas.height - 110);
+    // Little sparkles/hearts
+    ctx.font = '50px "Serif"';
+    ctx.fillText('✨', 200, 1000);
+    ctx.fillText('💖', 880, 1100);
+    ctx.fillText('⭐', 150, 1400);
 
     setResultImage(canvas.toDataURL('image/png'));
     setScene(GameScene.RESULT);
@@ -161,20 +140,20 @@ const App: React.FC = () => {
     switch (scene) {
       case GameScene.SELECTION:
         return (
-          <div className="flex flex-col items-center justify-between h-[80vh] p-4 font-serif">
-            <h1 className="text-sm mt-8 text-center text-white/80">诚邀圣佛 · 静心修身</h1>
+          <div className="flex flex-col items-center justify-between h-[80vh] p-4">
+            <h1 className="text-lg mt-8 text-center font-bold">请选择你的守护神 ✨</h1>
             <div className="relative flex items-center justify-center w-full">
-              <button onClick={() => setSelectedBuddhaIdx(prev => (prev === 0 ? BUDDHA_LIST.length - 1 : prev - 1))} className="absolute left-0 p-4 z-10 text-xl text-white/30 hover:text-white transition-colors">&lt;</button>
+              <button onClick={() => setSelectedBuddhaIdx(prev => (prev === 0 ? BUDDHA_LIST.length - 1 : prev - 1))} className="absolute left-0 p-4 z-10 text-2xl opacity-50 hover:opacity-100">&lt;</button>
               <div className="flex flex-col items-center">
-                <div className="pixel-border w-64 h-64 overflow-hidden bg-black/50" style={{ borderColor: currentBuddha.color }}>
-                   <PixelBuddha config={currentBuddha} size="lg" customUrl={settings.customImages[currentBuddha.id]} className="w-full h-full p-2" />
+                <div className="kawaii-glass w-72 h-72 flex items-center justify-center p-4">
+                   <PixelBuddha config={currentBuddha} size="lg" customUrl={settings.customImages[currentBuddha.id]} className="w-full h-full" />
                 </div>
-                <h2 className="mt-6 text-base font-bold" style={{ color: currentBuddha.color }}>{currentBuddha.name}</h2>
-                <p className="mt-2 text-[11px] opacity-70 tracking-widest">{currentBuddha.desc}</p>
+                <h2 className="mt-8 text-xl font-bold" style={{ color: currentBuddha.color }}>{currentBuddha.name}</h2>
+                <p className="mt-2 text-sm opacity-60 font-bold">{currentBuddha.desc}</p>
               </div>
-              <button onClick={() => setSelectedBuddhaIdx(prev => (prev === BUDDHA_LIST.length - 1 ? 0 : prev + 1))} className="absolute right-0 p-4 z-10 text-xl text-white/30 hover:text-white transition-colors">&gt;</button>
+              <button onClick={() => setSelectedBuddhaIdx(prev => (prev === BUDDHA_LIST.length - 1 ? 0 : prev + 1))} className="absolute right-0 p-4 z-10 text-2xl opacity-50 hover:opacity-100">&gt;</button>
             </div>
-            <button onClick={() => setScene(GameScene.RHYTHM)} className="mb-8 px-10 py-5 pixel-border border-white hover:bg-white hover:text-black transition-all text-[11px] font-bold tracking-[2px]">开启修心之旅</button>
+            <button onClick={() => setScene(GameScene.RHYTHM)} className="kawaii-btn mb-8 px-12 py-5 text-lg">开始收集好运</button>
           </div>
         );
       case GameScene.RHYTHM:
@@ -182,23 +161,41 @@ const App: React.FC = () => {
       case GameScene.INCENSE:
         return <IncenseScene buddha={currentBuddha} onFinish={() => setScene(GameScene.BIRTHDAY)} />;
       case GameScene.BIRTHDAY:
-        return <BirthdayInput buddha={currentBuddha} onSubmit={handleBirthdaySubmit} />;
+        return (
+          <div className="flex flex-col items-center justify-center h-[70vh] w-full p-8">
+            <div className="text-center mb-12">
+              <h2 className="text-2xl mb-4 font-bold" style={{ color: currentBuddha.color }}>缘分天空 🌈</h2>
+              <p className="text-sm opacity-60">输入生日，看看你的“萌萌元神”是什么吧 ~</p>
+            </div>
+            <div className="w-full max-w-xs space-y-8">
+              <input 
+                type="date" 
+                defaultValue="1995-01-01"
+                onChange={(e) => {/* Handle date */}}
+                className="w-full bg-white border-4 border-[#FFB7B2] rounded-3xl p-5 text-[#6B6B6B] focus:outline-none focus:ring-4 focus:ring-pink-100"
+              />
+              <button 
+                onClick={() => handleBirthdaySubmit('1995-01-01')} 
+                className="kawaii-btn w-full py-5 text-lg"
+              >
+                查看缘分
+              </button>
+            </div>
+          </div>
+        );
       case GameScene.RESULT:
         return (
-          <div className="flex flex-col items-center justify-between min-h-[85vh] p-4 font-serif">
+          <div className="flex flex-col items-center justify-between min-h-[85vh] p-4">
              <div className="text-center mt-4">
-               <h1 className="text-[12px] text-green-400 mb-2 font-bold tracking-widest">缘起圆满</h1>
-               <p className="text-[10px] opacity-60">
-                 {baZiData?.dayPillar}日 · {baZiData?.type}
-               </p>
+               <h1 className="text-xl text-pink-400 font-bold mb-1">修心圆满 💖</h1>
+               <p className="text-xs opacity-50">获得了一张超级可爱的御守壁纸！</p>
              </div>
-             <div className="w-full max-w-[280px] pixel-border border-white my-6 shadow-[0_0_50px_rgba(0,0,0,0.8)] relative transition-transform hover:scale-105">
-                {resultImage && <img src={resultImage} alt="Wallpaper" className="w-full h-auto" />}
-                <div className="absolute inset-0 pointer-events-none border border-white/5"></div>
+             <div className="w-full max-w-[280px] bg-white p-3 rounded-[40px] shadow-2xl my-6 rotate-2 hover:rotate-0 transition-transform">
+                {resultImage && <img src={resultImage} alt="Wallpaper" className="w-full h-auto rounded-[30px]" />}
              </div>
-             <div className="flex flex-col gap-4 w-full px-6 mb-4">
-                <a href={resultImage || '#'} download={`CyberZen_${baZiData?.dayPillar}.png`} className="w-full py-4 bg-white text-black text-center text-[11px] pixel-border font-bold shadow-lg">保存修心壁纸</a>
-                <button onClick={() => { setScene(GameScene.SELECTION); setResultImage(null); }} className="w-full py-4 border border-white/40 text-white/60 text-[10px] hover:border-white hover:text-white transition-all">再次体悟</button>
+             <div className="flex flex-col gap-4 w-full px-6 mb-8">
+                <a href={resultImage || '#'} download="MyZenStick.png" className="kawaii-btn w-full py-5 text-center text-lg">保存御守</a>
+                <button onClick={() => { setScene(GameScene.SELECTION); setResultImage(null); }} className="text-sm opacity-50 hover:opacity-100 transition-opacity font-bold">重新开始之旅</button>
              </div>
           </div>
         );
@@ -207,19 +204,19 @@ const App: React.FC = () => {
   };
 
   return (
-    <div className="relative min-h-screen w-full max-w-lg mx-auto overflow-hidden bg-[#0D0D0D] text-white selection:bg-yellow-400 selection:text-black">
-      <header className="py-6 px-4 flex justify-between items-center border-b border-white/5 relative z-50 bg-[#0D0D0D]/90 backdrop-blur-md">
-        <div onClick={handleTitleClick} className="text-[11px] tracking-widest select-none cursor-pointer font-bold">
-          赛博礼佛 <span className="opacity-30 ml-2 text-[8px] font-normal uppercase">Liao_Fan_Protocol</span>
+    <div className="relative min-h-screen w-full max-w-lg mx-auto overflow-hidden text-[#6B6B6B]">
+      <header className="py-8 px-6 flex justify-between items-center relative z-50">
+        <div onClick={handleTitleClick} className="text-xl font-extrabold tracking-tight select-none cursor-pointer flex items-center gap-2">
+          🍡 治愈小庙 <span className="text-[10px] opacity-30 font-bold uppercase tracking-widest">Sweet_Zen</span>
         </div>
-        <div className="flex items-center gap-2">
-          <div className="w-1.5 h-1.5 bg-green-500 animate-pulse rounded-full shadow-[0_0_8px_green]"></div>
-          <span className="text-[7px] opacity-40 uppercase tracking-widest">Zen_Status: High</span>
+        <div className="flex items-center gap-2 bg-white/50 px-3 py-1 rounded-full border border-white">
+          <div className="w-2 h-2 bg-pink-400 animate-pulse rounded-full"></div>
+          <span className="text-[10px] opacity-60 font-bold uppercase">Healing</span>
         </div>
       </header>
       <main className="flex-1 overflow-y-auto">{renderScene()}</main>
-      <footer className="py-4 text-center text-[9px] opacity-25 border-t border-white/5 font-serif italic tracking-widest">
-        “命由我作，福自己求” ——《了凡四训》
+      <footer className="py-6 text-center text-[10px] opacity-30 font-bold italic tracking-widest">
+        “命由我作，福自己求” —— 治愈系 · 了凡
       </footer>
       {showAdmin && <AdminPanel settings={settings} onSave={saveSettings} onClose={() => setShowAdmin(false)} />}
     </div>
