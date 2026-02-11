@@ -12,6 +12,7 @@ export interface BuddhaConfig {
   desc: string;
   color: string;
   glowClass: string;
+  symbol: string; // 核心汉字意象
   image: string;
 }
 

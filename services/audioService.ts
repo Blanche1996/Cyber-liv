@@ -10,43 +10,51 @@ class AudioService {
 
   playWoodenFish() {
     if (!this.context) this.init();
+    if (!this.context || this.context.state === 'suspended') {
+      this.context?.resume();
+    }
     if (!this.context) return;
 
-    const oscillator = this.context.createOscillator();
-    const gainNode = this.context.createGain();
+    const osc = this.context.createOscillator();
+    const gain = this.context.createGain();
+    const filter = this.context.createBiquadFilter();
 
-    oscillator.type = 'sine';
-    oscillator.frequency.setValueAtTime(440, this.context.currentTime);
-    oscillator.frequency.exponentialRampToValueAtTime(110, this.context.currentTime + 0.1);
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(180, this.context.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(80, this.context.currentTime + 0.1);
 
-    gainNode.gain.setValueAtTime(0.5, this.context.currentTime);
-    gainNode.gain.exponentialRampToValueAtTime(0.01, this.context.currentTime + 0.2);
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(600, this.context.currentTime);
 
-    oscillator.connect(gainNode);
-    gainNode.connect(this.context.destination);
+    gain.gain.setValueAtTime(0.4, this.context.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, this.context.currentTime + 0.3);
 
-    oscillator.start();
-    oscillator.stop(this.context.currentTime + 0.2);
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.context.destination);
+
+    osc.start();
+    osc.stop(this.context.currentTime + 0.3);
   }
 
   playError() {
     if (!this.context) this.init();
     if (!this.context) return;
 
-    const oscillator = this.context.createOscillator();
-    const gainNode = this.context.createGain();
+    const osc = this.context.createOscillator();
+    const gain = this.context.createGain();
 
-    oscillator.type = 'square';
-    oscillator.frequency.setValueAtTime(100, this.context.currentTime);
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(110, this.context.currentTime);
     
-    gainNode.gain.setValueAtTime(0.1, this.context.currentTime);
-    gainNode.gain.exponentialRampToValueAtTime(0.01, this.context.currentTime + 0.1);
+    gain.gain.setValueAtTime(0.05, this.context.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, this.context.currentTime + 0.15);
 
-    oscillator.connect(gainNode);
-    gainNode.connect(this.context.destination);
+    osc.connect(gain);
+    gain.connect(this.context.destination);
 
-    oscillator.start();
-    oscillator.stop(this.context.currentTime + 0.1);
+    osc.start();
+    osc.stop(this.context.currentTime + 0.15);
   }
 }
 

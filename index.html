@@ -4,57 +4,102 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>治愈小庙 Healing Temple</title>
+    <title>灵动水彩小庙 · Healing Ink</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;700&display=swap" rel="stylesheet">
     <style>
+      :root {
+        --paper-bg: #FDFBF7;
+        --ink-color: #2F3542;
+      }
+      * {
+        transition: background-color 0.8s ease, color 0.4s ease;
+      }
       body {
-        background: #FFFDF5;
-        background-image: radial-gradient(#FFDAC1 1px, transparent 1px);
-        background-size: 20px 20px;
-        color: #6B6B6B;
-        font-family: 'M PLUS Rounded 1c', sans-serif;
+        background: var(--paper-bg);
+        color: var(--ink-color);
+        font-family: 'Noto Serif SC', serif;
         margin: 0;
         overflow: hidden;
         min-height: 100vh;
       }
+
+      .font-calligraphy {
+        font-family: 'Ma Shan Zheng', cursive;
+      }
+
+      /* 纸张纹理 */
+      .paper-texture {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        background-image: url('https://www.transparenttextures.com/patterns/handmade-paper.png');
+        opacity: 0.15;
+        z-index: 10;
+        mix-blend-mode: multiply;
+      }
+
+      /* 花笺容器 - 3:5 比例 */
+      .stationery-card {
+        aspect-ratio: 3 / 5;
+        width: 100%;
+        max-width: 320px;
+        background: rgba(253, 251, 247, 0.6);
+        position: relative;
+        padding: 2rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        margin: 0 auto;
+      }
+
+      /* 角边框 (Corner Brackets) */
+      .corner-brackets::before, .corner-brackets::after,
+      .corner-brackets-inner::before, .corner-brackets-inner::after {
+        content: "";
+        position: absolute;
+        width: 12px;
+        height: 12px;
+        border-color: rgba(47, 53, 66, 0.15);
+        border-style: solid;
+        pointer-events: none;
+      }
+      /* Top Left */
+      .corner-brackets::before { top: 0; left: 0; border-width: 1px 0 0 1px; }
+      /* Top Right */
+      .corner-brackets::after { top: 0; right: 0; border-width: 1px 1px 0 0; }
+      /* Bottom Left */
+      .corner-brackets-inner::before { bottom: 0; left: 0; border-width: 0 0 1px 1px; }
+      /* Bottom Right */
+      .corner-brackets-inner::after { bottom: 0; right: 0; border-width: 0 1px 1px 0; }
+
+      /* 竖排排版 */
+      .vertical-text {
+        writing-mode: vertical-rl;
+        text-orientation: mixed;
+        letter-spacing: 0.25em;
+        line-height: 1.8;
+      }
+
+      .animate-float {
+        animation: float 8s ease-in-out infinite;
+      }
+      @keyframes float {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-8px); }
+      }
+
+      .blend-ink {
+        mix-blend-mode: multiply;
+      }
+
+      button {
+        font-family: 'Ma Shan Zheng', cursive;
+      }
       
-      .kawaii-glass {
-        background: rgba(255, 255, 255, 0.7);
-        backdrop-filter: blur(12px);
-        border-radius: 40px;
-        border: 4px solid white;
-        box-shadow: 0 15px 35px rgba(255, 183, 178, 0.2);
-      }
-
-      .kawaii-btn {
-        background: white;
-        border: 3px solid #FFB7B2;
-        border-radius: 30px;
-        box-shadow: 0 6px 0 #FFB7B2;
-        transition: all 0.1s ease;
-        color: #6B6B6B;
-        font-weight: 800;
-        cursor: pointer;
-      }
-      .kawaii-btn:active {
-        transform: translateY(4px);
-        box-shadow: 0 2px 0 #FFB7B2;
-      }
-
-      @keyframes jelly {
-        0%, 100% { transform: scale(1, 1); }
-        25% { transform: scale(0.9, 1.1); }
-        50% { transform: scale(1.1, 0.9); }
-        75% { transform: scale(0.95, 1.05); }
-      }
-      .animate-jelly {
-        animation: jelly 0.6s ease;
-      }
-
-      .soft-img {
-        border-radius: 30px;
-        filter: saturate(1.1) contrast(1.05);
+      /* 去掉所有厚重阴影 */
+      .no-shadow {
+        box-shadow: none !important;
       }
     </style>
   <script type="importmap">
@@ -68,7 +113,25 @@
 </script>
 </head>
   <body>
-    <div id="root"></div>
+    <div class="paper-texture"></div>
+    <!-- 极淡色块背景 -->
+    <div style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; opacity: 0.03; pointer-events: none;">
+        <svg width="100%" height="100%">
+            <circle cx="20%" cy="20%" r="300" fill="#F47983" filter="blur(150px)" />
+            <circle cx="80%" cy="80%" r="300" fill="#44CEF6" filter="blur(150px)" />
+        </svg>
+    </div>
+
+    <!-- SVG 水彩滤镜定义 -->
+    <svg style="position: absolute; width: 0; height: 0;">
+      <filter id="watercolor">
+        <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="3" result="noise" />
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="12" />
+        <feGaussianBlur stdDeviation="0.4" result="blur" />
+      </filter>
+    </svg>
+
+    <div id="root" style="position: relative; z-index: 20;"></div>
     <script type="module" src="/index.tsx"></script>
   </body>
 </html>
